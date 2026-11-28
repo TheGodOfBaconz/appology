@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send an Apology</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: #f3edf7;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    width: 100%;
+    max-width: 420px;
+    background: white;
+    padding: 28px;
+    border-radius: 20px;
+    box-shadow: 0 10px 35px #0001;
+}
+
+h1 { color: #49375c; text-align: center; }
+
+p { color: #888; text-align: center; }
+
+label {
+    display: block;
+    margin: 18px 0 8px;
+    color: #49375c;
+    font-weight: bold;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ddd3e8;
+    border-radius: 10px;
+    font: inherit;
+    outline: none;
+}
+
+textarea {
+    min-height: 160px;
+    resize: vertical;
+}
+
+input:focus, textarea:focus {
+    border-color: #9677bb;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 10px;
+    background: #8765ad;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover { background: #725394; }
+
+#status {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 13px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>💌 Apology Letter</h1>
+    <p>Write something you'd like them to hear.</p>
+
+    <label for="recipient">Send to</label>
+    <input id="recipient" placeholder="Bia">
+
+    <label for="message">Your message</label>
+    <textarea id="message" placeholder="Write your apology here..."></textarea>
+
+    <button onclick="sendMessage()" id="sendBtn">
+        Send to Bia 💗
+    </button>
+
+    <div id="status"></div>
+</div>
+
+<script>
+const recipient = document.getElementById("recipient");
+const sendBtn = document.getElementById("sendBtn");
+
+recipient.addEventListener("input", () => {
+    sendBtn.textContent = "Send to " +
+        (recipient.value.trim() || "Bia") + " 💗";
+});
+
+async function sendMessage() {
+    const name = recipient.value.trim() || "Bia";
+    const message = document.getElementById("message").value.trim();
+    const status = document.getElementById("status");
+
+    if (!message) {
+        status.textContent = "Please write a message first.";
+        return;
+    }
+
+    const text = "Hey " + name + ",\n\n" + message;
+
+    if (navigator.share) {
+        try {
+            await navigator.share({
+                title: "A message for " + name,
+                text: text
+            });
+            status.textContent = "Share menu opened!";
+        } catch (e) {
+            if (e.name !== "AbortError")
+                status.textContent = "Couldn't open sharing.";
+        }
+    } else {
+        await navigator.clipboard.writeText(text);
+        status.textContent = "Message copied! You can paste it into a chat.";
+    }
+}
+</script>
+<script src="apg.js"></script>
+</body>
+</html>
